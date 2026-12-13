@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>野外生物調査記録</title>
+<style>
+  :root{
+    --bg:#eef1ec; --card:#ffffff; --card2:#f4f6f2; --ink:#1c2620; --sub:#5d6b61;
+    --line:#d8ded4; --green:#1e7a46; --green-d:#145c33; --green-soft:#e2f0e6;
+    --amber:#b45309; --amber-soft:#fdf0dd; --red:#b3261e; --red-soft:#fbe9e7;
+    --chip:#eef2ec; --shadow:0 1px 3px rgba(20,40,28,.10),0 4px 14px rgba(20,40,28,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101511; --card:#1a211c; --card2:#212a23; --ink:#e6ede7; --sub:#9fb0a2;
+      --line:#303b32; --green:#2f9e5f; --green-d:#27854f; --green-soft:#1d3325;
+      --amber:#f0b26b; --amber-soft:#3a2c18; --red:#f08a84; --red-soft:#3d2220;
+      --chip:#263028; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:auto}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif;
+    font-size:15px;line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:720px;margin:0 auto;padding:10px 10px 28px}
+
+  /* ---------- 共通設定カード ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .settings{padding:10px 12px 8px}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .field label{display:block;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.04em;margin:0 0 3px 2px}
+  .field input,.field select,.field textarea{
+    width:100%;min-height:40px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;
+    background:var(--card2);outline:none;font-size:15px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);background:var(--card)}
+  .inherit-row{display:flex;align-items:center;gap:8px;padding:8px 2px 2px}
+  .inherit-row label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap;flex:none}
+  .inherit-row input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);margin:0;flex:none}
+  .inherit-row .note{font-size:11.5px;color:var(--sub)}
+
+  /* ---------- 記録ボタン ---------- */
+  .record-btn{
+    display:flex;align-items:center;justify-content:center;gap:12px;width:100%;
+    margin-top:10px;padding:16px 12px;border:none;border-radius:18px;
+    background:linear-gradient(180deg,var(--green),var(--green-d));color:#fff;
+    box-shadow:0 4px 16px rgba(20,92,51,.35);text-align:left;
+  }
+  .record-btn:active{transform:translateY(1px)}
+  .record-btn .dot{width:20px;height:20px;border-radius:50%;background:#fff;flex:none;box-shadow:inset 0 0 0 5px rgba(20,92,51,.25)}
+  .record-btn .record-text{flex:1;min-width:0}
+  .record-btn .main{font-size:23px;font-weight:800;letter-spacing:.06em;line-height:1.15;white-space:nowrap}
+  .record-btn .sub{display:block;font-size:12px;font-weight:500;opacity:.88;letter-spacing:0;margin-top:2px}
+  .record-btn .record-now{
+    flex:none;text-align:right;border-left:1px solid rgba(255,255,255,.35);padding-left:12px;
+    font-variant-numeric:tabular-nums;
+  }
+  .record-btn .now-date{display:block;font-size:12.5px;font-weight:600;opacity:.92;white-space:nowrap;line-height:1.3}
+  .record-btn .now-time{
+    display:block;font-size:22px;font-weight:800;letter-spacing:.02em;line-height:1.2;white-space:nowrap;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (max-width:360px){
+    .record-btn{gap:9px;padding:14px 11px}
+    .record-btn .main{font-size:21px}
+    .record-btn .record-now{padding-left:9px}
+    .record-btn .now-time{font-size:19px}
+    .record-btn .now-date{font-size:11.5px}
+  }
+  .gps-line{display:flex;align-items:center;gap:6px;margin:7px 4px 0;font-size:12px;color:var(--sub);min-height:17px}
+  .gps-line .pin{flex:none}
+  .gps-line .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+
+  /* ---------- 統計・タブ・検索 ---------- */
+  .stats{display:flex;gap:14px;margin:12px 4px 8px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+  .stats b{color:var(--ink);font-size:15px}
+  .stats .warn b{color:var(--amber)}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:11px;padding:4px}
+  .tabs button{min-height:40px;border:none;border-radius:8px;background:transparent;font-weight:700;font-size:14px;color:var(--sub)}
+  .tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .tabs .cnt{font-size:12px;font-weight:600;opacity:.75;margin-left:4px}
+  .search{margin-top:8px;position:relative}
+  .search input{
+    width:100%;min-height:42px;padding:9px 36px 9px 12px;border:1px solid var(--line);border-radius:11px;
+    background:var(--card);outline:none;font-size:15px;
+  }
+  .search input:focus{border-color:var(--green)}
+  .search .clear{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;
+    border:none;border-radius:50%;background:transparent;color:var(--sub);font-size:16px;display:none;
+  }
+  .search.has .clear{display:block}
+
+  /* ---------- 一覧 ---------- */
+  .list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .rec{
+    display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 12px;
+  }
+  .rec:active{background:var(--card2)}
+  .rec-top{display:flex;align-items:baseline;gap:8px}
+  .rec-id{
+    flex:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;
+    background:var(--green-soft);color:var(--green-d);border-radius:6px;padding:2px 7px;
+  }
+  @media (prefers-color-scheme: dark){.rec-id{color:#8fd6ab}}
+  .rec-name{font-size:17px;font-weight:800;letter-spacing:.02em;overflow-wrap:anywhere}
+  .rec-name.empty{color:var(--amber);font-size:14.5px;font-weight:700}
+  .rec-time{margin-left:auto;flex:none;font-size:12px;color:var(--sub);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .rec-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12.5px;color:var(--sub)}
+  .rec-meta .k{color:var(--ink);font-weight:600}
+  .rec-marks{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .mark-chip{font-size:11.5px;font-weight:700;background:var(--chip);border-radius:20px;padding:2px 9px}
+  .mark-chip.cat{background:var(--amber-soft);color:var(--amber)}
+  .rec-gps{margin-top:5px;font-size:11.5px;color:var(--sub);font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .rec-note{margin-top:4px;font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty-state{text-align:center;color:var(--sub);padding:36px 16px;font-size:14px}
+  .empty-state .big{font-size:30px;display:block;margin-bottom:8px}
+
+  /* ---------- 出力・データ管理 ---------- */
+  .export{margin-top:16px;padding:12px}
+  .export h2{font-size:13px;margin:0 0 9px;color:var(--sub);letter-spacing:.05em}
+  .export-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{
+    min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--card2);
+    font-weight:700;font-size:14.5px;padding:9px 10px;display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .btn:active{background:var(--chip)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.danger{color:var(--red);background:var(--red-soft);border-color:transparent}
+  .btn:disabled{opacity:.45;cursor:default}
+  .export .hint{font-size:11.5px;color:var(--sub);margin:9px 2px 0}
+  .danger-zone{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .confirm-row{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600}
+  .confirm-row.show{display:flex}
+  .confirm-row .btn{min-height:42px;flex:1}
+
+  /* ---------- 編集シート ---------- */
+  .sheet-back{
+    position:fixed;inset:0;background:rgba(10,18,13,.45);z-index:40;display:none;
+  }
+  .sheet-back.open{display:block}
+  .sheet{
+    position:fixed;inset:0;z-index:41;display:none;flex-direction:column;background:var(--bg);
+  }
+  .sheet.open{display:flex}
+  @media (min-width:760px){
+    .sheet{inset:24px auto 24px 50%;transform:translateX(-50%);width:680px;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+  }
+  .sheet-head{
+    flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;
+    background:var(--card);border-bottom:1px solid var(--line);
+  }
+  .sheet-head .id-badge{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:15px;
+    background:var(--green-soft);color:var(--green-d);border-radius:8px;padding:4px 10px;flex:none;
+  }
+  @media (prefers-color-scheme: dark){.sheet-head .id-badge{color:#8fd6ab}}
+  .sheet-head .when{font-size:13px;color:var(--sub);font-family:ui-monospace,Menlo,Consolas,monospace}
+  .sheet-head .x{
+    margin-left:auto;width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:50%;
+    background:var(--card2);font-size:17px;color:var(--sub);
+  }
+  .sheet-body{flex:1;overflow-y:auto;padding:12px 12px 18px;-webkit-overflow-scrolling:touch}
+  .sheet-body .inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px}
+  .panel h3{font-size:12px;margin:0 0 9px;color:var(--sub);letter-spacing:.06em}
+  .species-row{display:flex;gap:8px}
+  .species-row input{
+    flex:1;min-width:0;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;
+    background:var(--card2);outline:none;font-size:20px;font-weight:700;letter-spacing:.03em;
+  }
+  .species-row input:focus{border-color:var(--green);background:var(--card)}
+  .mic-btn{
+    flex:none;width:58px;min-height:52px;border:none;border-radius:11px;background:var(--green);color:#fff;
+    font-size:22px;display:flex;align-items:center;justify-content:center;
+  }
+  .mic-btn.listening{background:var(--red);animation:pulse 1s ease-in-out infinite}
+  .mic-btn:disabled{background:var(--chip);color:var(--sub)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  @media (prefers-reduced-motion: reduce){.mic-btn.listening{animation:none}}
+  .voice-status{font-size:12px;color:var(--sub);margin-top:6px;min-height:16px}
+  .voice-status.err{color:var(--red)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips:empty{display:none}
+  .chip{
+    min-height:38px;border:1px solid var(--line);border-radius:20px;background:var(--chip);
+    padding:6px 13px;font-size:14px;font-weight:600;
+  }
+  .chip:active{background:var(--green-soft)}
+  .chips-label{font-size:11px;color:var(--sub);font-weight:700;margin-top:10px}
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+  .grid2b{display:grid;grid-template-columns:.72fr 1.5fr;gap:8px}
+  .field select.small{font-size:13.5px}
+  .count-row{display:flex;gap:6px;align-items:stretch}
+  .count-row .step{
+    flex:none;width:42px;min-height:44px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card2);font-size:20px;font-weight:700;
+  }
+  .count-row input{
+    flex:1;min-width:0;text-align:center;font-size:18px;font-weight:700;
+    border:1px solid var(--line);border-radius:10px;background:var(--card2);outline:none;min-height:44px;padding:6px 4px;
+  }
+  .count-row input:focus{border-color:var(--green);background:var(--card)}
+  .count-row .clear-count{
+    flex:none;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);
+    font-size:12.5px;font-weight:700;color:var(--sub);padding:0 11px;
+  }
+  .marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mark{
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
+    border:1.5px solid var(--line);border-radius:11px;background:var(--card2);
+    font-size:16px;font-weight:700;padding:8px 4px;
+  }
+  .mark .ring{
+    width:19px;height:19px;border-radius:50%;border:2px solid var(--sub);background:transparent;flex:none;
+  }
+  .mark.on{border-color:var(--ink);background:var(--card)}
+  .mark.on .ring{background:var(--ink);border-color:var(--ink)}
+  .gps-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gps-grid input{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+  .gps-info{font-size:12.5px;color:var(--sub);margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  .gps-status{font-size:12.5px;margin-top:6px;min-height:17px;color:var(--sub)}
+  .gps-status.err{color:var(--red)}
+  .gps-status.ok{color:var(--green)}
+  .reacquire{width:100%;margin-top:9px}
+  details.common{padding:0}
+  details.common summary{
+    min-height:46px;display:flex;align-items:center;padding:10px 12px;cursor:pointer;
+    font-size:13px;font-weight:700;color:var(--sub);list-style:none;
+  }
+  details.common summary::-webkit-details-marker{display:none}
+  details.common .common-body{padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .sheet-foot{
+    flex:none;display:flex;gap:8px;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--card);border-top:1px solid var(--line);
+  }
+  .sheet-foot .save{flex:1;min-height:52px;font-size:16.5px;border-radius:13px}
+  .sheet-foot .del{flex:none;min-height:52px;padding:0 16px;border-radius:13px}
+  .del-confirm{display:none;flex:1;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+  .del-confirm.show{display:flex}
+  .del-confirm .btn{min-height:48px;flex:1}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);z-index:60;background:#22302a;color:#eef5ef;
+    padding:10px 18px;border-radius:24px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d4d2b"><link rel="apple-touch-icon" href="icons/icon.svg"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script></head>
+<body>
+<div class="wrap">
+
+  <!-- 共通設定 -->
+  <section class="card settings" aria-label="共通設定">
+    <div class="settings-grid">
+      <div class="field">
+        <label for="setJob">業務番号</label>
+        <input id="setJob" type="text" autocomplete="off" placeholder="例：2026-001">
+      </div>
+      <div class="field">
+        <label for="setType">調査区分</label>
+        <input id="setType" type="text" autocomplete="off" placeholder="例：昆虫類">
+      </div>
+      <div class="field">
+        <label for="setPerson">調査者</label>
+        <input id="setPerson" type="text" autocomplete="off" placeholder="氏名">
+      </div>
+    </div>
+    <div class="inherit-row">
+      <label><input type="checkbox" id="setInherit">調査方法を引き継ぐ</label>
+      <span class="note">ONで直前の調査方法を次の記録へ自動入力</span>
+    </div>
+  </section>
+
+  <!-- 記録ボタン -->
+  <button class="record-btn" id="recordBtn" type="button">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="record-text"><span class="main">記録する</span>
+    <span class="sub">時刻・連番ID・GPSを記録</span></span>
+    <span class="record-now" aria-hidden="true">
+      <span class="now-date" id="nowDate">----/--/--</span>
+      <span class="now-time" id="nowTime">--:--:--</span>
+    </span>
+  </button>
+  <div class="gps-line" id="gpsLine"><span class="pin" aria-hidden="true">◎</span><span id="gpsLineText">GPSは記録ボタンを押したときに取得します</span></div>
+
+  <!-- 統計 -->
+  <div class="stats" id="stats"></div>
+
+  <!-- タブ・検索 -->
+  <div class="tabs" role="tablist" aria-label="一覧の切替">
+    <button type="button" id="tabAll" class="on" role="tab" aria-selected="true">すべて<span class="cnt" id="cntAll"></span></button>
+    <button type="button" id="tabEmpty" role="tab" aria-selected="false">種名未入力<span class="cnt" id="cntEmpty"></span></button>
+  </div>
+  <div class="search" id="searchBox">
+    <input id="searchInput" type="search" autocomplete="off"
+      placeholder="検索：ID・種名・業務番号・調査方法・調査地No. など">
+    <button class="clear" id="searchClear" type="button" aria-label="検索をクリア">✕</button>
+  </div>
+
+  <!-- 一覧 -->
+  <div class="list" id="list"></div>
+
+  <!-- 出力・データ管理 -->
+  <section class="card export" aria-label="出力とデータ管理">
+    <h2>出力・バックアップ</h2>
+    <div class="export-grid">
+      <button class="btn primary" id="csvBtn" type="button">CSV出力</button>
+      <button class="btn primary" id="gpxBtn" type="button">GPX出力</button>
+      <button class="btn" id="backupBtn" type="button">JSONバックアップ保存</button>
+      <button class="btn" id="restoreBtn" type="button">JSONから復元</button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" class="sr-only" aria-label="復元するJSONファイル">
+    <p class="hint">出力時は共有メニュー（LINE・メール・ドライブ等）が開きます。非対応の環境では通常のダウンロードになります。CSVはExcelで文字化けしないUTF-8（BOM付き）です。記録はこの端末内（IndexedDBと端末ストレージ）に二重保存され、削除するまで累積します。定期的にJSONバックアップを保存してください。</p>
+    <div class="danger-zone">
+      <button class="btn danger" id="deleteAllBtn" type="button" style="width:100%">全記録を削除</button>
+      <div class="confirm-row" id="deleteAllConfirm">
+        <span id="deleteAllText"></span>
+        <button class="btn" id="deleteAllCancel" type="button">やめる</button>
+        <button class="btn danger" id="deleteAllYes" type="button">削除する</button>
+      </div>
+      <div class="confirm-row" id="restoreConfirm">
+        <span id="restoreText"></span>
+        <button class="btn" id="restoreCancel" type="button">やめる</button>
+        <button class="btn primary" id="restoreYes" type="button">置き換える</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 編集シート -->
+<div class="sheet-back" id="sheetBack"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="記録の編集">
+  <div class="sheet-head">
+    <span class="id-badge" id="editId">ID -</span>
+    <span class="when" id="editWhen"></span>
+    <button class="x" id="sheetClose" type="button" aria-label="保存して閉じる">✕</button>
+  </div>
+  <div class="sheet-body" id="sheetBody">
+    <div class="inner">
+
+      <div class="panel">
+        <h3>種名（全角カタカナ）</h3>
+        <div class="species-row">
+          <input id="fSpecies" type="text" autocomplete="off" placeholder="種名を入力">
+          <button class="mic-btn" id="micBtn" type="button" aria-label="音声入力">🎤</button>
+        </div>
+        <div class="voice-status" id="voiceStatus"></div>
+        <div class="chips-label" id="chipsLabel" hidden>過去の種名から選ぶ</div>
+        <div class="chips" id="speciesChips"></div>
+      </div>
+
+      <div class="panel">
+        <div class="grid2">
+          <div class="field">
+            <label for="fMethod">調査方法</label>
+            <select id="fMethod" class="small">
+              <option value="">未選択</option>
+              <option value="任意採集">任意採集</option>
+              <option value="ライトトラップ">ライトトラップ</option>
+              <option value="ピットフォールトラップ">ピットフォールトラップ</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fSite">調査地No.</label>
+            <input id="fSite" type="text" autocomplete="off" placeholder="例：St.1">
+          </div>
+        </div>
+        <div class="grid2b" style="margin-top:10px">
+          <div class="field">
+            <label for="fCategory">区分</label>
+            <select id="fCategory" class="small">
+              <option value="">未選択</option>
+              <option value="重要種">重要種</option>
+              <option value="外来種">外来種</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCount">個体数（任意）</label>
+            <div class="count-row">
+              <button class="step" id="countMinus" type="button" aria-label="個体数を減らす">−</button>
+              <input id="fCount" type="number" inputmode="numeric" min="0" step="1" placeholder="—">
+              <button class="step" id="countPlus" type="button" aria-label="個体数を増やす">＋</button>
+              <button class="clear-count" id="countClear" type="button">空欄</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>記録区分・性別・写真（複数選択可）</h3>
+        <div class="marks" id="marks"></div>
+      </div>
+
+      <div class="panel">
+        <div class="field">
+          <label for="fNote">確認状況（任意）</label>
+          <input id="fNote" type="text" autocomplete="off" placeholder="例：樹液に来ていた、鳴き声のみ など">
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>GPS位置</h3>
+        <div class="gps-grid">
+          <div class="field">
+            <label for="fLat">緯度</label>
+            <input id="fLat" type="text" inputmode="decimal" autocomplete="off" placeholder="43.000000">
+          </div>
+          <div class="field">
+            <label for="fLng">経度</label>
+            <input id="fLng" type="text" inputmode="decimal" autocomplete="off" placeholder="141.000000">
+          </div>
+        </div>
+        <div class="gps-info" id="gpsInfo"></div>
+        <div class="gps-status" id="gpsStatus"></div>
+        <button class="btn reacquire" id="reacquireBtn" type="button">◎ 現在地を再取得</button>
+      </div>
+
+      <details class="panel common">
+        <summary>共通項目（この記録の業務番号・調査区分・調査者）</summary>
+        <div class="common-body">
+          <div class="field"><label for="fJob">業務番号</label><input id="fJob" type="text" autocomplete="off"></div>
+          <div class="field"><label for="fType">調査区分</label><input id="fType" type="text" autocomplete="off"></div>
+          <div class="field"><label for="fPerson">調査者</label><input id="fPerson" type="text" autocomplete="off"></div>
+        </div>
+      </details>
+
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn danger del" id="deleteBtn" type="button">削除</button>
+    <div class="del-confirm" id="delConfirm">
+      <span>この記録を削除しますか？</span>
+      <button class="btn" id="delCancel" type="button">やめる</button>
+      <button class="btn danger" id="delYes" type="button">削除する</button>
+    </div>
+    <button class="btn primary save" id="saveCloseBtn" type="button">保存して閉じる</button>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= 状態 ================= */
+var LS_KEY = "wild-survey-v1";
+var state = {
+  version: 1,
+  nextId: 1,
+  settings: { job:"", type:"", person:"", inheritMethod:false, lastMethod:"", lastSite:"" },
+  records: [],
+  updatedAt: 0
+};
+var tab = "all";            // all | empty
+var query = "";
+var editingId = null;
+var savedScrollY = 0;
+var gpsCache = null;        // {lat,lng,accuracy,altitude,time}
+var pendingGps = {};        // recordId -> token（手動編集で無効化）
+var restoreCandidate = null;
+
+var MARK_DEFS = [
+  { key:"sighting",  label:"目撃" },
+  { key:"collected", label:"採集" },
+  { key:"male",      label:"♂" },
+  { key:"female",    label:"♀" },
+  { key:"unknown",   label:"不明" },
+  { key:"photo",     label:"写真" }
+];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function pad(n,l){ n=String(n); while(n.length<(l||2)) n="0"+n; return n; }
+function fmtDateTime(ts){
+  var d=new Date(ts);
+  return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+" "+
+         pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
+function fmtTimeShort(ts){
+  var d=new Date(ts);
+  return pad(d.getMonth()+1)+"/"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
+function fileStamp(){
+  var d=new Date();
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes());
+}
+/* 記録ボタン上の現在日時（秒まで、1秒ごとに更新） */
+var WEEKDAYS=["日","月","火","水","木","金","土"];
+function updateRecordClock(){
+  var d=new Date();
+  var date=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+"（"+WEEKDAYS[d.getDay()]+"）";
+  var time=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+  var dateEl=$("nowDate"), timeEl=$("nowTime");
+  if(dateEl&&dateEl.textContent!==date) dateEl.textContent=date;
+  if(timeEl&&timeEl.textContent!==time) timeEl.textContent=time;
+}
+function startRecordClock(){
+  updateRecordClock();
+  (function tick(){
+    // 次の秒の切り替わりに合わせて更新し、表示の遅れを防ぐ
+    setTimeout(function(){ updateRecordClock(); tick(); },1000-(Date.now()%1000)+20);
+  })();
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden) updateRecordClock();
+  });
+}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
+}
+
+/* ================= 二重保存（IndexedDB + localStorage） ================= */
+var idb=null;
+function idbOpen(){
+  return new Promise(function(resolve){
+    if(!window.indexedDB){ resolve(null); return; }
+    var req;
+    try{ req=indexedDB.open("wild-survey-db",1); }catch(e){ resolve(null); return; }
+    req.onupgradeneeded=function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess=function(){ resolve(req.result); };
+    req.onerror=function(){ resolve(null); };
+  });
+}
+function idbGet(db){
+  return new Promise(function(resolve){
+    if(!db){ resolve(null); return; }
+    try{
+      var tx=db.transaction("kv","readonly");
+      var req=tx.objectStore("kv").get("state");
+      req.onsuccess=function(){ resolve(req.result||null); };
+      req.onerror=function(){ resolve(null); };
+    }catch(e){ resolve(null); }
+  });
+}
+function idbPut(db,value){
+  if(!db) return;
+  try{
+    var tx=db.transaction("kv","readwrite");
+    tx.objectStore("kv").put(value,"state");
+  }catch(e){ /* localStorage側に残る */ }
+}
+function persist(){
+  state.updatedAt=Date.now();
+  var json=JSON.stringify(state);
+  try{ localStorage.setItem(LS_KEY,json); }catch(e){ /* 容量超過時はIndexedDBのみ */ }
+  idbPut(idb,json);
+}
+function numOrNull(v){
+  var n=typeof v==="number"?v:parseFloat(v);
+  return isFinite(n)?n:null;
+}
+function str(v){ return typeof v==="string"?v:(v==null?"":String(v)); }
+function sanitizeRecord(r){
+  if(!r||typeof r!=="object") return null;
+  var id=numOrNull(r.id), ts=numOrNull(r.ts);
+  if(id==null||id<1||ts==null) return null;
+  var marks={};
+  MARK_DEFS.forEach(function(m){ marks[m.key]=!!(r.marks&&r.marks[m.key]); });
+  var count=numOrNull(r.count);
+  var lat=numOrNull(r.lat), lng=numOrNull(r.lng);
+  return {
+    id:Math.floor(id), ts:ts,
+    species:toKatakanaOnly(str(r.species)),
+    job:str(r.job), type:str(r.type), person:str(r.person),
+    method:str(r.method), site:str(r.site), category:str(r.category),
+    count:count==null?null:Math.max(0,Math.floor(count)),
+    marks:marks, note:str(r.note),
+    lat:(lat!=null&&lat>=-90&&lat<=90)?lat:null,
+    lng:(lng!=null&&lng>=-180&&lng<=180)?lng:null,
+    accuracy:numOrNull(r.accuracy), altitude:numOrNull(r.altitude)
+  };
+}
+function parseState(json){
+  if(!json) return null;
+  try{
+    var s=typeof json==="string"?JSON.parse(json):json;
+    if(!s||!Array.isArray(s.records)) return null;
+    var rawSettings=s.settings||{};
+    var settings={
+      job:str(rawSettings.job), type:str(rawSettings.type), person:str(rawSettings.person),
+      inheritMethod:!!rawSettings.inheritMethod,
+      lastMethod:str(rawSettings.lastMethod), lastSite:str(rawSettings.lastSite)
+    };
+    var records=s.records.map(sanitizeRecord).filter(Boolean);
+    var maxId=records.reduce(function(m,r){return Math.max(m,r.id);},0);
+    var nextId=numOrNull(s.nextId);
+    return {
+      version:1,
+      nextId:(nextId!=null&&nextId>maxId)?Math.floor(nextId):maxId+1,
+      settings:settings,
+      records:records,
+      updatedAt:numOrNull(s.updatedAt)||0
+    };
+  }catch(e){ return null; }
+}
+function loadState(){
+  var fromLS=null;
+  try{ fromLS=parseState(localStorage.getItem(LS_KEY)); }catch(e){}
+  return idbOpen().then(function(db){
+    idb=db;
+    return idbGet(db);
+  }).then(function(fromIDBraw){
+    var fromIDB=parseState(fromIDBraw);
+    var picked=null;
+    if(fromLS&&fromIDB){
+      if(fromIDB.updatedAt>fromLS.updatedAt) picked=fromIDB;
+      else if(fromLS.updatedAt>fromIDB.updatedAt) picked=fromLS;
+      else picked=fromIDB.records.length>=fromLS.records.length?fromIDB:fromLS;
+    }else picked=fromIDB||fromLS;
+    if(picked) state=picked;
+    persist(); // 両方へ揃えて書き戻す
+    if(navigator.storage&&navigator.storage.persist){
+      navigator.storage.persist().catch(function(){});
+    }
+  });
+}
+
+/* ================= 種名のカタカナ変換 ================= */
+var KANJI_READINGS=[
+  ["大紫","オオムラサキ"],["国蝶","コクチョウ"],["蜻蛉","トンボ"],["蜻蜓","トンボ"],
+  ["甲虫","コウチュウ"],["天牛","カミキリ"],["鍬形","クワガタ"],["蝶","チョウ"],["蛾","ガ"],
+  ["蜂","ハチ"],["蟻","アリ"],["蝉","セミ"],["蜘蛛","クモ"],["蚊","カ"],["蝿","ハエ"],
+  ["蛙","カエル"],["蛇","ヘビ"],["鳥","トリ"],["魚","サカナ"],["虫","ムシ"],["貝","カイ"],
+  ["大","オオ"],["小","コ"],["赤","アカ"],["青","アオ"],["黒","クロ"],["白","シロ"],
+  ["黄","キ"],["緑","ミドリ"],["紫","ムラサキ"],["茶","チャ"],["灰","ハイ"],["金","キン"],
+  ["銀","ギン"],["山","ヤマ"],["川","カワ"],["海","ウミ"],["森","モリ"],["林","ハヤシ"],
+  ["北","キタ"],["南","ミナミ"],["東","ヒガシ"],["西","ニシ"],["日本","ニホン"],
+  ["北海道","ホッカイドウ"],["蝦夷","エゾ"],["樺太","カラフト"],["千島","チシマ"]
+];
+function toKatakanaOnly(str){
+  if(!str) return "";
+  var s=String(str).normalize("NFKC");
+  KANJI_READINGS.forEach(function(pair){
+    s=s.split(pair[0]).join(pair[1]);
+  });
+  // ひらがな→カタカナ
+  s=s.replace(/[ぁ-ゖ]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)+0x60); });
+  s=s.replace(/ゝ/g,"ヽ").replace(/ゞ/g,"ヾ");
+  // 全角カタカナ・長音・中点のみ残す
+  s=s.replace(/[^ァ-ヶー・ヽヾ]/g,"");
+  s=s.replace(/^・+|・+$/g,"");
+  return s;
+}
+
+/* ================= GPS ================= */
+function gpsLineUpdate(){
+  var el=$("gpsLineText");
+  if(gpsCache){
+    var age=Math.round((Date.now()-gpsCache.time)/1000);
+    el.innerHTML='<span class="mono">'+gpsCache.lat.toFixed(6)+", "+gpsCache.lng.toFixed(6)+
+      (gpsCache.accuracy!=null?"（精度±"+Math.round(gpsCache.accuracy)+"m）":"")+"</span>"+
+      (age>5?" "+age+"秒前":"");
+  }
+}
+function requestGps(recordId){
+  var token=Date.now()+Math.random();
+  pendingGps[recordId]=token;
+  if(editingId===recordId) setGpsStatus("GPS取得中…","");
+  if(!navigator.geolocation){
+    if(editingId===recordId) setGpsStatus("この端末ではGPSが使えません。緯度・経度を手動入力してください。","err");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var c=pos.coords;
+    gpsCache={lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,
+              altitude:(c.altitude==null?null:c.altitude),time:Date.now()};
+    gpsLineUpdate();
+    if(pendingGps[recordId]!==token) return; // 手動編集済みなら上書きしない
+    delete pendingGps[recordId];
+    var rec=findRecord(recordId);
+    if(!rec) return;
+    rec.lat=c.latitude; rec.lng=c.longitude;
+    rec.accuracy=c.accuracy;
+    rec.altitude=(c.altitude==null?null:c.altitude);
+    persist();
+    if(editingId===recordId){ fillGpsFields(rec); setGpsStatus("GPSを取得しました","ok"); }
+    renderList();
+  },function(err){
+    if(pendingGps[recordId]===token) delete pendingGps[recordId];
+    if(editingId===recordId){
+      var msg="GPSを取得できませんでした";
+      if(err&&err.code===1) msg="位置情報が許可されていません。端末の設定で許可するか、手動入力してください";
+      else if(err&&err.code===3) msg="GPS取得がタイムアウトしました。再取得するか手動入力してください";
+      setGpsStatus(msg,"err");
+    }
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+}
+function warmGps(){
+  // 既に許可済みの場合だけ、記録を速くするため現在地を温めておく
+  if(!navigator.geolocation||!navigator.permissions||!navigator.permissions.query) return;
+  navigator.permissions.query({name:"geolocation"}).then(function(st){
+    if(st.state!=="granted") return;
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var c=pos.coords;
+      gpsCache={lat:c.latitude,lng:c.longitude,accuracy:c.accuracy,
+                altitude:(c.altitude==null?null:c.altitude),time:Date.now()};
+      gpsLineUpdate();
+    },function(){},{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+  }).catch(function(){});
+}
+
+/* ================= 記録の操作 ================= */
+function findRecord(id){
+  for(var i=0;i<state.records.length;i++) if(state.records[i].id===id) return state.records[i];
+  return null;
+}
+function createRecord(){
+  savedScrollY=window.scrollY||window.pageYOffset||0;
+  var s=state.settings;
+  var rec={
+    id:state.nextId++,
+    ts:Date.now(),
+    species:"",
+    job:s.job||"", type:s.type||"", person:s.person||"",
+    method:s.inheritMethod?(s.lastMethod||""):"",
+    site:s.lastSite||"",
+    category:"",
+    count:null,
+    marks:{sighting:false,collected:false,male:false,female:false,unknown:false,photo:false},
+    note:"",
+    lat:null,lng:null,accuracy:null,altitude:null
+  };
+  // 直近のGPSキャッシュが新しければ即座に付与し、並行して最新も取得する
+  if(gpsCache&&Date.now()-gpsCache.time<30000){
+    rec.lat=gpsCache.lat; rec.lng=gpsCache.lng;
+    rec.accuracy=gpsCache.accuracy; rec.altitude=gpsCache.altitude;
+  }
+  state.records.unshift(rec);
+  persist();
+  renderAll();
+  openEditor(rec.id);
+  requestGps(rec.id);
+}
+
+/* ================= 一覧描画 ================= */
+function matchesQuery(rec,q){
+  if(!q) return true;
+  var hay=[
+    rec.id,rec.species,rec.job,rec.type,rec.person,rec.method,rec.site,rec.category,rec.note
+  ].join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(function(w){
+    return hay.indexOf(w)!==-1;
+  });
+}
+function visibleRecords(){
+  return state.records.filter(function(r){
+    if(tab==="empty"&&r.species) return false;
+    return matchesQuery(r,query);
+  });
+}
+function renderStats(){
+  var total=state.records.length;
+  var empty=state.records.filter(function(r){return !r.species;}).length;
+  var withGps=state.records.filter(function(r){return r.lat!=null&&r.lng!=null;}).length;
+  $("stats").innerHTML=
+    "<span>全 <b>"+total+"</b> 件</span>"+
+    '<span class="warn">種名未入力 <b>'+empty+"</b> 件</span>"+
+    "<span>GPSあり <b>"+withGps+"</b> 件</span>";
+  $("cntAll").textContent=total;
+  $("cntEmpty").textContent=empty;
+  $("deleteAllBtn").disabled=total===0;
+}
+function renderList(){
+  var list=$("list");
+  var recs=visibleRecords();
+  if(recs.length===0){
+    var msg;
+    if(state.records.length===0) msg="まだ記録がありません。<br>上の「記録する」ボタンで最初の記録を作成してください。";
+    else if(tab==="empty"&&!query) msg="種名未入力の記録はありません。";
+    else msg="条件に合う記録がありません。";
+    list.innerHTML='<div class="empty-state"><span class="big">🌿</span>'+msg+"</div>";
+    return;
+  }
+  list.innerHTML=recs.map(function(r){
+    var meta=[];
+    if(r.method) meta.push('<span>方法 <span class="k">'+esc(r.method)+"</span></span>");
+    if(r.site) meta.push('<span>調査地No. <span class="k">'+esc(r.site)+"</span></span>");
+    if(r.count!=null) meta.push('<span>個体数 <span class="k">'+esc(r.count)+"</span></span>");
+    if(r.job) meta.push("<span>"+esc(r.job)+"</span>");
+    if(r.type) meta.push("<span>"+esc(r.type)+"</span>");
+    if(r.person) meta.push("<span>"+esc(r.person)+"</span>");
+    var chips="";
+    if(r.category) chips+='<span class="mark-chip cat">'+esc(r.category)+"</span>";
+    MARK_DEFS.forEach(function(m){
+      if(r.marks&&r.marks[m.key]) chips+='<span class="mark-chip">● '+esc(m.label)+"</span>";
+    });
+    var gps=(r.lat!=null&&r.lng!=null)
+      ? '<div class="rec-gps">◎ '+r.lat.toFixed(6)+", "+r.lng.toFixed(6)+
+        (r.accuracy!=null?" ±"+Math.round(r.accuracy)+"m":"")+
+        (r.altitude!=null?" 標高"+Math.round(r.altitude)+"m":"")+"</div>"
+      : '<div class="rec-gps">◎ GPSなし</div>';
+    return '<button type="button" class="rec" data-id="'+esc(r.id)+'">'+
+      '<span class="rec-top"><span class="rec-id">ID '+esc(r.id)+"</span>"+
+      (r.species?'<span class="rec-name">'+esc(r.species)+"</span>"
+                :'<span class="rec-name empty">種名未入力</span>')+
+      '<span class="rec-time">'+fmtTimeShort(r.ts)+"</span></span>"+
+      (meta.length?'<span class="rec-meta">'+meta.join("")+"</span>":"")+
+      (chips?'<span class="rec-marks">'+chips+"</span>":"")+
+      gps+
+      (r.note?'<span class="rec-note">'+esc(r.note)+"</span>":"")+
+      "</button>";
+  }).join("");
+  Array.prototype.forEach.call(list.querySelectorAll(".rec"),function(el){
+    el.addEventListener("click",function(){
+      savedScrollY=window.scrollY||window.pageYOffset||0;
+      openEditor(parseInt(el.getAttribute("data-id"),10));
+    });
+  });
+}
+function renderAll(){ renderStats(); renderList(); }
+
+/* ================= 編集シート ================= */
+var composing=false;
+function setGpsStatus(msg,cls){
+  var el=$("gpsStatus"); el.textContent=msg||""; el.className="gps-status"+(cls?" "+cls:"");
+}
+function fillGpsFields(rec){
+  $("fLat").value=rec.lat==null?"":rec.lat.toFixed(6);
+  $("fLng").value=rec.lng==null?"":rec.lng.toFixed(6);
+  var info=[];
+  if(rec.accuracy!=null) info.push("精度 ±"+Math.round(rec.accuracy)+" m");
+  if(rec.altitude!=null) info.push("標高 "+rec.altitude.toFixed(1)+" m");
+  $("gpsInfo").textContent=info.join("　");
+}
+function speciesCandidates(current){
+  var freq={},recent={};
+  state.records.forEach(function(r){
+    if(!r.species) return;
+    freq[r.species]=(freq[r.species]||0)+1;
+    recent[r.species]=Math.max(recent[r.species]||0,r.ts);
+  });
+  var names=Object.keys(freq);
+  if(current){
+    names=names.filter(function(n){ return n!==current&&n.indexOf(current)!==-1; });
+  }
+  names.sort(function(a,b){
+    if(freq[b]!==freq[a]) return freq[b]-freq[a];
+    return recent[b]-recent[a];
+  });
+  return names.slice(0,24);
+}
+function renderChips(){
+  var cur=toKatakanaOnly($("fSpecies").value);
+  var names=speciesCandidates(cur);
+  $("chipsLabel").hidden=names.length===0;
+  $("speciesChips").innerHTML=names.map(function(n){
+    return '<button type="button" class="chip" data-name="'+esc(n)+'">'+esc(n)+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("speciesChips").querySelectorAll(".chip"),function(el){
+    el.addEventListener("click",function(){
+      $("fSpecies").value=el.getAttribute("data-name");
+      saveEditor(); renderChips();
+    });
+  });
+}
+function renderMarks(rec){
+  $("marks").innerHTML=MARK_DEFS.map(function(m){
+    var on=rec.marks&&rec.marks[m.key];
+    return '<button type="button" class="mark'+(on?" on":"")+'" data-key="'+m.key+'" aria-pressed="'+!!on+'">'+
+      '<span class="ring" aria-hidden="true"></span>'+esc(m.label)+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("marks").querySelectorAll(".mark"),function(el){
+    el.addEventListener("click",function(){
+      var r=findRecord(editingId); if(!r) return;
+      var key=el.getAttribute("data-key");
+      r.marks[key]=!r.marks[key];
+      el.classList.toggle("on",r.marks[key]);
+      el.setAttribute("aria-pressed",String(!!r.marks[key]));
+      persist(); renderAll();
+    });
+  });
+}
+function openEditor(id){
+  var rec=findRecord(id); if(!rec) return;
+  editingId=id;
+  $("editId").textContent="ID "+rec.id;
+  $("editWhen").textContent=fmtDateTime(rec.ts);
+  $("fSpecies").value=rec.species||"";
+  $("fMethod").value=rec.method||"";
+  $("fSite").value=rec.site||"";
+  $("fCategory").value=rec.category||"";
+  $("fCount").value=rec.count==null?"":rec.count;
+  $("fNote").value=rec.note||"";
+  $("fJob").value=rec.job||"";
+  $("fType").value=rec.type||"";
+  $("fPerson").value=rec.person||"";
+  fillGpsFields(rec);
+  setGpsStatus(rec.lat!=null?"":"GPS未取得。「現在地を再取得」か手動入力ができます",rec.lat!=null?"":"err");
+  $("voiceStatus").textContent="";
+  $("voiceStatus").className="voice-status";
+  $("delConfirm").classList.remove("show");
+  $("deleteBtn").style.display="";
+  $("saveCloseBtn").style.display="";
+  renderMarks(rec);
+  renderChips();
+  $("sheetBack").classList.add("open");
+  $("sheet").classList.add("open");
+  $("sheetBody").scrollTop=0;
+  document.body.style.overflow="hidden";
+}
+function closeEditor(){
+  stopVoice();
+  saveEditor();
+  editingId=null;
+  $("sheetBack").classList.remove("open");
+  $("sheet").classList.remove("open");
+  document.body.style.overflow="";
+  renderAll();
+  // 元のスクロール位置へ戻す
+  requestAnimationFrame(function(){ window.scrollTo(0,savedScrollY); });
+}
+function saveEditor(){
+  if(editingId==null) return;
+  var rec=findRecord(editingId); if(!rec) return;
+  if(!composing){
+    var kana=toKatakanaOnly($("fSpecies").value);
+    if($("fSpecies").value!==kana&&document.activeElement!==$("fSpecies")){
+      $("fSpecies").value=kana;
+    }
+    rec.species=kana;
+  }
+  rec.method=$("fMethod").value;
+  rec.site=$("fSite").value.trim();
+  rec.category=$("fCategory").value;
+  var cnt=$("fCount").value.trim();
+  rec.count=cnt===""?null:Math.max(0,parseInt(cnt,10)||0);
+  rec.note=$("fNote").value.trim();
+  rec.job=$("fJob").value.trim();
+  rec.type=$("fType").value.trim();
+  rec.person=$("fPerson").value.trim();
+  // 調査方法・調査地No.の引き継ぎ用に記憶
+  if(rec.method) state.settings.lastMethod=rec.method;
+  state.settings.lastSite=rec.site;
+  persist();
+  renderAll();
+}
+
+/* ================= 音声入力 ================= */
+var recognition=null, listening=false;
+function stopVoice(){
+  if(recognition&&listening){ try{ recognition.stop(); }catch(e){} }
+}
+function initVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var btn=$("micBtn"), status=$("voiceStatus");
+  if(!SR){
+    btn.disabled=true;
+    btn.title="このブラウザは音声入力に非対応です";
+    return;
+  }
+  btn.addEventListener("click",function(){
+    if(listening){ stopVoice(); return; }
+    recognition=new SR();
+    recognition.lang="ja-JP";
+    recognition.interimResults=true;
+    recognition.maxAlternatives=5;
+    recognition.continuous=false;
+    listening=true;
+    btn.classList.add("listening");
+    status.className="voice-status";
+    status.textContent="聞き取り中… 種名を話してください";
+    recognition.onresult=function(ev){
+      var best="",interim="";
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var res=ev.results[i];
+        if(res.isFinal){
+          for(var j=0;j<res.length;j++){
+            var kana=toKatakanaOnly(res[j].transcript);
+            if(kana.length>best.length) best=kana;
+          }
+        }else{
+          interim+=res[0].transcript;
+        }
+      }
+      if(interim) status.textContent="聞き取り中… "+interim;
+      if(best){
+        $("fSpecies").value=best;
+        status.textContent="「"+best+"」と入力しました";
+        saveEditor(); renderChips();
+      }else if(ev.results[ev.results.length-1].isFinal){
+        status.className="voice-status err";
+        status.textContent="カタカナに変換できませんでした。もう一度試すか、候補・キーボードで入力してください";
+      }
+    };
+    recognition.onerror=function(ev){
+      status.className="voice-status err";
+      if(ev.error==="not-allowed"||ev.error==="service-not-allowed")
+        status.textContent="マイクが許可されていません。端末・ブラウザの設定を確認してください";
+      else if(ev.error==="no-speech")
+        status.textContent="音声が聞き取れませんでした。もう一度お試しください";
+      else if(ev.error!=="aborted")
+        status.textContent="音声入力でエラーが発生しました（"+ev.error+"）";
+    };
+    recognition.onend=function(){
+      listening=false;
+      btn.classList.remove("listening");
+    };
+    try{ recognition.start(); }
+    catch(e){
+      listening=false; btn.classList.remove("listening");
+      status.className="voice-status err";
+      status.textContent="音声入力を開始できませんでした";
+    }
+  });
+}
+
+/* ================= 出力（共有 / ダウンロード） ================= */
+function shareOrDownload(filename,content,mime){
+  var blob=new Blob([content],{type:mime});
+  var file=null;
+  try{ file=new File([blob],filename,{type:mime}); }catch(e){}
+  if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:filename}).then(function(){
+      toast("共有しました");
+    }).catch(function(err){
+      if(err&&err.name==="AbortError") return; // ユーザーがキャンセル
+      downloadBlob(blob,filename);
+    });
+  }else{
+    downloadBlob(blob,filename);
+  }
+}
+function downloadBlob(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  toast(filename+" を保存しました");
+}
+function csvCell(v){
+  var s=v==null?"":String(v);
+  if(/[",\r\n]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  return s;
+}
+function sortedRecords(){
+  return state.records.slice().sort(function(a,b){ return a.id-b.id; });
+}
+function exportCsv(){
+  if(state.records.length===0){ toast("記録がありません"); return; }
+  var head=["ID","日時","日付","時刻","種名","業務番号","調査区分","調査者","調査方法","調査地No.","区分","個体数",
+            "目撃","採集","♂","♀","不明","写真","確認状況","緯度","経度","精度(m)","標高(m)"];
+  var lines=[head.join(",")];
+  sortedRecords().forEach(function(r){
+    var d=new Date(r.ts);
+    var date=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    var time=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+    var row=[r.id,fmtDateTime(r.ts),date,time,r.species,r.job,r.type,r.person,r.method,r.site,r.category,
+             r.count==null?"":r.count,
+             r.marks.sighting?"○":"",r.marks.collected?"○":"",
+             r.marks.male?"○":"",r.marks.female?"○":"",
+             r.marks.unknown?"○":"",r.marks.photo?"○":"",
+             r.note,
+             r.lat==null?"":r.lat.toFixed(7),
+             r.lng==null?"":r.lng.toFixed(7),
+             r.accuracy==null?"":Math.round(r.accuracy*10)/10,
+             r.altitude==null?"":Math.round(r.altitude*10)/10];
+    lines.push(row.map(csvCell).join(","));
+  });
+  shareOrDownload("野外生物調査_"+fileStamp()+".csv","\uFEFF"+lines.join("\r\n")+"\r\n","text/csv;charset=utf-8");
+}
+function xmlEsc(s){
+  return String(s==null?"":s).replace(/[<>&"']/g,function(c){
+    return {"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c];
+  });
+}
+function exportGpx(){
+  var recs=sortedRecords().filter(function(r){ return r.lat!=null&&r.lng!=null; });
+  if(recs.length===0){ toast("GPS座標のある記録がありません"); return; }
+  var out=['<?xml version="1.0" encoding="UTF-8"?>',
+    '<gpx version="1.1" creator="野外生物調査記録" xmlns="http://www.topografix.com/GPX/1/1">'];
+  recs.forEach(function(r){
+    var name=(r.species||"種名未入力")+"-"+r.id;
+    out.push('  <wpt lat="'+r.lat.toFixed(7)+'" lon="'+r.lng.toFixed(7)+'">');
+    if(r.altitude!=null) out.push("    <ele>"+(Math.round(r.altitude*10)/10)+"</ele>");
+    out.push("    <time>"+new Date(r.ts).toISOString()+"</time>");
+    out.push("    <name>"+xmlEsc(name)+"</name>");
+    out.push("    <desc>"+xmlEsc("ID: "+r.id+" / 種名: "+(r.species||"未入力")+" / 日時: "+fmtDateTime(r.ts))+"</desc>");
+    out.push("  </wpt>");
+  });
+  out.push("</gpx>");
+  shareOrDownload("野外生物調査_"+fileStamp()+".gpx",out.join("\n")+"\n","application/gpx+xml");
+}
+function exportBackup(){
+  var data=JSON.stringify({
+    app:"野外生物調査記録",version:1,exportedAt:new Date().toISOString(),
+    nextId:state.nextId,settings:state.settings,records:state.records
+  },null,2);
+  shareOrDownload("野外生物調査_バックアップ_"+fileStamp()+".json",data,"application/json");
+}
+function importBackup(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var parsed=parseState(String(reader.result||""));
+    if(!parsed){ toast("復元できませんでした。JSONファイルを確認してください"); return; }
+    restoreCandidate=parsed;
+    $("restoreText").textContent="現在の "+state.records.length+" 件を、バックアップの "+
+      parsed.records.length+" 件で置き換えますか？";
+    $("deleteAllConfirm").classList.remove("show");
+    $("restoreConfirm").classList.add("show");
+    $("restoreConfirm").scrollIntoView({block:"nearest"});
+  };
+  reader.onerror=function(){ toast("ファイルを読めませんでした"); };
+  reader.readAsText(file);
+}
+
+/* ================= イベント ================= */
+function bindEvents(){
+  // 共通設定
+  function bindSetting(id,key){
+    $(id).addEventListener("input",function(){
+      state.settings[key]=$(id).value.trim();
+      persist();
+    });
+  }
+  bindSetting("setJob","job");
+  bindSetting("setType","type");
+  bindSetting("setPerson","person");
+  $("setInherit").addEventListener("change",function(){
+    state.settings.inheritMethod=$("setInherit").checked;
+    persist();
+  });
+
+  $("recordBtn").addEventListener("click",createRecord);
+
+  // タブ・検索
+  function setTab(t){
+    tab=t;
+    $("tabAll").classList.toggle("on",t==="all");
+    $("tabEmpty").classList.toggle("on",t==="empty");
+    $("tabAll").setAttribute("aria-selected",String(t==="all"));
+    $("tabEmpty").setAttribute("aria-selected",String(t==="empty"));
+    renderList();
+  }
+  $("tabAll").addEventListener("click",function(){ setTab("all"); });
+  $("tabEmpty").addEventListener("click",function(){ setTab("empty"); });
+  $("searchInput").addEventListener("input",function(){
+    query=$("searchInput").value.trim();
+    $("searchBox").classList.toggle("has",!!query);
+    renderList();
+  });
+  $("searchClear").addEventListener("click",function(){
+    $("searchInput").value=""; query="";
+    $("searchBox").classList.remove("has");
+    renderList();
+  });
+
+  // 編集フィールド（入力のたび自動保存）
+  var sp=$("fSpecies");
+  sp.addEventListener("compositionstart",function(){ composing=true; });
+  sp.addEventListener("compositionend",function(){
+    composing=false;
+    sp.value=toKatakanaOnly(sp.value);
+    saveEditor(); renderChips();
+  });
+  sp.addEventListener("input",function(){
+    if(composing) return;
+    var kana=toKatakanaOnly(sp.value);
+    if(sp.value!==kana) sp.value=kana;
+    saveEditor(); renderChips();
+  });
+  sp.addEventListener("blur",function(){
+    sp.value=toKatakanaOnly(sp.value);
+    saveEditor(); renderChips();
+  });
+  ["fMethod","fSite","fCategory","fNote","fJob","fType","fPerson"].forEach(function(id){
+    $(id).addEventListener("input",saveEditor);
+    $(id).addEventListener("change",saveEditor);
+  });
+
+  // 個体数
+  function setCount(v){
+    $("fCount").value=v==null?"":v;
+    saveEditor();
+  }
+  $("countPlus").addEventListener("click",function(){
+    var v=parseInt($("fCount").value,10);
+    setCount(isNaN(v)?1:v+1);
+  });
+  $("countMinus").addEventListener("click",function(){
+    var v=parseInt($("fCount").value,10);
+    setCount(isNaN(v)?0:Math.max(0,v-1));
+  });
+  $("countClear").addEventListener("click",function(){ setCount(null); });
+  $("fCount").addEventListener("input",saveEditor);
+
+  // GPS手動入力・再取得
+  function manualGps(){
+    var rec=findRecord(editingId); if(!rec) return;
+    delete pendingGps[editingId]; // 取得中のGPSで上書きしない
+    var lat=parseFloat($("fLat").value), lng=parseFloat($("fLng").value);
+    if(!isNaN(lat)&&lat>=-90&&lat<=90) rec.lat=lat;
+    else if($("fLat").value.trim()==="") rec.lat=null;
+    if(!isNaN(lng)&&lng>=-180&&lng<=180) rec.lng=lng;
+    else if($("fLng").value.trim()==="") rec.lng=null;
+    if(rec.lat!=null&&rec.lng!=null){
+      rec.accuracy=null; rec.altitude=null;
+      $("gpsInfo").textContent="";
+      setGpsStatus("手動入力の座標です","");
+    }
+    persist(); renderAll();
+  }
+  $("fLat").addEventListener("input",manualGps);
+  $("fLng").addEventListener("input",manualGps);
+  $("reacquireBtn").addEventListener("click",function(){
+    if(editingId!=null) requestGps(editingId);
+  });
+
+  // 閉じる・削除
+  $("saveCloseBtn").addEventListener("click",closeEditor);
+  $("sheetClose").addEventListener("click",closeEditor);
+  $("sheetBack").addEventListener("click",closeEditor);
+  $("deleteBtn").addEventListener("click",function(){
+    $("delConfirm").classList.add("show");
+    $("deleteBtn").style.display="none";
+    $("saveCloseBtn").style.display="none";
+  });
+  $("delCancel").addEventListener("click",function(){
+    $("delConfirm").classList.remove("show");
+    $("deleteBtn").style.display="";
+    $("saveCloseBtn").style.display="";
+  });
+  $("delYes").addEventListener("click",function(){
+    var id=editingId;
+    state.records=state.records.filter(function(r){ return r.id!==id; });
+    delete pendingGps[id];
+    persist();
+    editingId=null;
+    stopVoice();
+    $("sheetBack").classList.remove("open");
+    $("sheet").classList.remove("open");
+    document.body.style.overflow="";
+    renderAll();
+    requestAnimationFrame(function(){ window.scrollTo(0,savedScrollY); });
+    toast("ID "+id+" を削除しました");
+  });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape"&&editingId!=null) closeEditor();
+  });
+
+  // 出力
+  $("csvBtn").addEventListener("click",exportCsv);
+  $("gpxBtn").addEventListener("click",exportGpx);
+  $("backupBtn").addEventListener("click",exportBackup);
+  $("restoreBtn").addEventListener("click",function(){ $("restoreFile").click(); });
+  $("restoreFile").addEventListener("change",function(){
+    var f=$("restoreFile").files&&$("restoreFile").files[0];
+    if(f) importBackup(f);
+    $("restoreFile").value="";
+  });
+  $("restoreCancel").addEventListener("click",function(){
+    restoreCandidate=null;
+    $("restoreConfirm").classList.remove("show");
+  });
+  $("restoreYes").addEventListener("click",function(){
+    if(!restoreCandidate) return;
+    state=restoreCandidate;
+    restoreCandidate=null;
+    $("restoreConfirm").classList.remove("show");
+    applySettingsToForm();
+    persist(); renderAll();
+    toast("バックアップから復元しました（"+state.records.length+"件）");
+  });
+
+  // 全削除
+  $("deleteAllBtn").addEventListener("click",function(){
+    $("deleteAllText").textContent="全 "+state.records.length+" 件を削除しますか？（IDの連番は続きます）";
+    $("restoreConfirm").classList.remove("show");
+    $("deleteAllConfirm").classList.add("show");
+  });
+  $("deleteAllCancel").addEventListener("click",function(){
+    $("deleteAllConfirm").classList.remove("show");
+  });
+  $("deleteAllYes").addEventListener("click",function(){
+    state.records=[];
+    $("deleteAllConfirm").classList.remove("show");
+    persist(); renderAll();
+    toast("全記録を削除しました");
+  });
+}
+function applySettingsToForm(){
+  $("setJob").value=state.settings.job||"";
+  $("setType").value=state.settings.type||"";
+  $("setPerson").value=state.settings.person||"";
+  $("setInherit").checked=!!state.settings.inheritMethod;
+}
+
+/* ================= 起動 ================= */
+startRecordClock();
+bindEvents();
+initVoice();
+loadState().then(function(){
+  applySettingsToForm();
+  renderAll();
+  warmGps();
+});
+})();
+</script>
+</body>
+</html>
