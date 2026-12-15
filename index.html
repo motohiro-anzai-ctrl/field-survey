@@ -969,8 +969,12 @@ function initVoice(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   var btn=$("micBtn"), status=$("voiceStatus");
   if(!SR){
-    btn.disabled=true;
-    btn.title="このブラウザは音声入力に非対応です";
+    btn.title="キーボードの音声入力を使ってください";
+    btn.addEventListener("click",function(){
+      status.className="voice-status";
+      status.textContent="このブラウザはアプリ内音声入力に非対応です。種名欄をタップして、キーボードのマイクボタンから話してください";
+      $("fSpecies").focus();
+    });
     return;
   }
   btn.addEventListener("click",function(){
