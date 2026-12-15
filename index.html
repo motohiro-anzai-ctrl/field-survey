@@ -937,13 +937,11 @@ function closeEditor(){
 function saveEditor(){
   if(editingId==null) return;
   var rec=findRecord(editingId); if(!rec) return;
-  if(!composing){
-    var kana=toKatakanaOnly($("fSpecies").value);
-    if($("fSpecies").value!==kana&&document.activeElement!==$("fSpecies")){
-      $("fSpecies").value=kana;
-    }
-    rec.species=kana;
+  var kana=toKatakanaOnly($("fSpecies").value);
+  if(!composing&&$("fSpecies").value!==kana&&document.activeElement!==$("fSpecies")){
+    $("fSpecies").value=kana;
   }
+  rec.species=kana;
   rec.method=$("fMethod").value;
   rec.site=$("fSite").value.trim();
   rec.category=$("fCategory").value;
@@ -1184,7 +1182,16 @@ function bindEvents(){
     sp.value=toKatakanaOnly(sp.value);
     saveEditor(); renderChips();
   });
+  var kanaTimer=null;
   sp.addEventListener("input",function(){
+    // キーボード音声入力は変換中扱いのまま終わることがあるため、
+    // 入力が止まったら少し待ってカタカナへ変換する
+    clearTimeout(kanaTimer);
+    kanaTimer=setTimeout(function(){
+      composing=false;
+      sp.value=toKatakanaOnly(sp.value);
+      saveEditor(); renderChips();
+    },1200);
     if(composing) return;
     var kana=toKatakanaOnly(sp.value);
     if(sp.value!==kana) sp.value=kana;
